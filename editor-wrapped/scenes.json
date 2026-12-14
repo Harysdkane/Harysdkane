@@ -1,0 +1,167 @@
+{
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "audio": null,
+  "facebox": { "x": 208, "y": 194, "size": 304, "radius": 16 },
+  "colors": {
+    "navy": "#1a152e",
+    "pink": "#f259a3",
+    "lime": "#d2f446",
+    "yellow": "#f5cd38",
+    "blue": "#2938ee",
+    "peach": "#f7b18b",
+    "black": "#111111",
+    "orange": "#f36628",
+    "purple": "#6832f0",
+    "cream": "#fbe5c6",
+    "white": "#ffffff"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "duration": 2.53,
+      "clip": "clips/hook.mp4",
+      "clipStart": 0,
+      "caption": "My video editor wrapped\nabsolutely cooked me"
+    },
+    {
+      "type": "card",
+      "duration": 6.9,
+      "bg": "pink",
+      "ink": "navy",
+      "border": "navy",
+      "clip": "clips/card1.mp4",
+      "clipStart": 0,
+      "shapes": [
+        { "type": "star", "x": 640, "y": 140, "r": 270, "inner": 150, "points": 8, "color": "lime", "spin": 4 },
+        { "type": "star", "x": 50, "y": 1140, "r": 300, "inner": 165, "points": 9, "color": "yellow", "spin": -3 }
+      ],
+      "items": [
+        { "type": "label", "text": "REVISIONS RECEIVED", "y": 555, "at": 0.3 },
+        { "type": "count", "value": 4827, "y": 645, "size": 96, "at": 1.2, "dur": 2.0 },
+        { "type": "text", "text": "Most played note:", "y": 700, "size": 22, "weight": 700, "at": 3.4 },
+        { "type": "text", "text": "“Make the logo bigger.”", "y": 748, "size": 40, "at": 4.3 },
+        { "type": "pill", "text": "Logo enlarged 312 times", "y": 772, "bg": "navy", "color": "lime", "at": 4.9 }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 6.17,
+      "bg": "blue",
+      "ink": "white",
+      "border": "white",
+      "clip": "clips/card2.mp4",
+      "clipStart": 0,
+      "shapes": [
+        { "type": "rings", "x": 740, "y": 1300, "from": 130, "to": 470, "step": 52, "width": 16, "color": "peach", "pulse": 6 }
+      ],
+      "items": [
+        { "type": "label", "text": "YOU SAID", "y": 555, "at": 0.2 },
+        { "type": "text", "text": "“Almost done”", "y": 603, "size": 40, "color": "peach", "at": 0.9 },
+        { "type": "count", "value": 12906, "y": 690, "size": 96, "at": 1.6, "dur": 2.0 },
+        { "type": "text", "text": "times", "y": 724, "size": 20, "weight": 700, "at": 3.6 },
+        { "type": "pill", "text": "Top 0.1% of editors worldwide", "y": 746, "bg": "peach", "color": "navy", "at": 4.4 },
+        { "type": "pill", "text": "Render bar: 3 hrs left", "y": 790, "bg": "pink", "color": "navy", "at": 4.8 }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 6.63,
+      "bg": "black",
+      "ink": "white",
+      "border": "white",
+      "clip": "clips/card3.mp4",
+      "clipStart": 0,
+      "shapes": [
+        { "type": "circle", "x": 730, "y": -20, "r": 200, "color": "orange", "drift": 10 },
+        { "type": "square", "x": 150, "y": 1170, "size": 380, "rot": -12, "color": "purple", "spin": 2 },
+        { "type": "square", "x": 600, "y": 1210, "size": 360, "rot": 14, "color": "purple", "spin": -2 }
+      ],
+      "items": [
+        { "type": "text", "text": "Your #1 file\nwas a lie.", "y": 572, "size": 30, "lineHeight": 38, "at": 0.2 },
+        { "type": "text", "text": "FINAL_v7_\nREAL.mp4", "y": 668, "size": 50, "lineHeight": 52, "color": "orange", "at": 1.9 },
+        { "type": "text", "text": "final_final_FINAL_v2.mp4 · FINAL_USE_THIS.mp4", "y": 756, "size": 15, "weight": 600, "color": "orange", "at": 2.7 },
+        { "type": "count", "value": 9412, "suffix": " saves", "y": 796, "size": 24, "at": 2.9, "dur": 2.0 },
+        { "type": "pill", "text": "None of them were final.", "y": 816, "bg": "orange", "color": "navy", "at": 5.4 }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 6.4,
+      "bg": "lime",
+      "ink": "navy",
+      "border": "navy",
+      "clip": "clips/card4.mp4",
+      "clipStart": 0,
+      "shapes": [
+        { "type": "wave", "edge": "top", "height": 70, "amp": 14, "length": 200, "color": "purple", "speed": 60 },
+        { "type": "wave", "edge": "bottom", "height": 70, "amp": 14, "length": 200, "color": "pink", "speed": -60 }
+      ],
+      "items": [
+        { "type": "label", "text": "MOST CONFUSED PAIR", "y": 555, "at": 0.2 },
+        { "type": "text", "text": "“Small tweak”", "y": 603, "size": 40, "at": 0.8 },
+        { "type": "text", "text": "vs", "y": 638, "size": 22, "color": "purple", "at": 1.8 },
+        { "type": "text", "text": "“Full re-edit”", "y": 690, "size": 40, "at": 2.1 },
+        { "type": "text", "text": "Your client used them\nas synonyms.", "y": 740, "size": 18, "weight": 700, "lineHeight": 24, "at": 3.3 }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 8.17,
+      "bg": "orange",
+      "ink": "navy",
+      "border": "navy",
+      "clip": "clips/card5.mp4",
+      "clipStart": 0,
+      "shapes": [
+        { "type": "circle", "x": 690, "y": 30, "r": 175, "color": "cream", "drift": 8 },
+        { "type": "circle", "x": 100, "y": 1300, "r": 340, "color": "purple", "drift": 10 },
+        { "type": "circle", "x": 690, "y": 1260, "r": 110, "color": "cream", "drift": 6 }
+      ],
+      "items": [
+        { "type": "label", "text": "HOURS EDITED", "y": 555, "at": 0.2 },
+        { "type": "count", "value": 1473, "y": 645, "size": 96, "at": 0.7, "dur": 2.5 },
+        { "type": "label", "text": "HOURS INVOICED", "y": 690, "at": 3.2 },
+        { "type": "count", "value": 7, "y": 780, "size": 96, "color": "white", "at": 4.3, "dur": 0.4 },
+        { "type": "pill", "text": "Your accountant has questions.", "y": 806, "bg": "cream", "color": "navy", "at": 5.2 }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 5.57,
+      "bg": "yellow",
+      "ink": "navy",
+      "border": "navy",
+      "clip": "clips/card6.mp4",
+      "clipStart": 0,
+      "shapes": [
+        { "type": "stripes", "edge": "top", "height": 64, "color": "purple", "speed": 40 },
+        { "type": "stripes", "edge": "bottom", "height": 64, "color": "purple", "speed": -40 }
+      ],
+      "items": [
+        { "type": "label", "text": "YOUR EDITOR TYPE", "y": 555, "at": 0.2 },
+        { "type": "text", "text": "Edits like\na pro.", "y": 603, "size": 40, "lineHeight": 46, "at": 1.5 },
+        { "type": "text", "text": "Charges like\na hobby.", "y": 718, "size": 40, "lineHeight": 46, "color": "purple", "at": 3.0 }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.47,
+      "bg": "purple",
+      "ink": "white",
+      "border": "white",
+      "clip": "clips/card7.mp4",
+      "clipStart": 0,
+      "shapes": [
+        { "type": "star", "x": 700, "y": 250, "r": 210, "inner": 115, "points": 6, "color": "pink", "spin": 8, "at": 0.6 },
+        { "type": "star", "x": 70, "y": 1180, "r": 240, "inner": 110, "points": 5, "color": "lime", "spin": -6, "at": 0.6 }
+      ],
+      "items": [
+        { "type": "text", "text": "What's on\nyour Editor", "y": 593, "size": 40, "lineHeight": 46, "at": 0.1, "fade": 0.9 },
+        { "type": "text", "text": "Wrapped?", "y": 685, "size": 40, "color": "lime", "at": 0.7 },
+        { "type": "pill", "text": "Comment below ↓", "y": 708, "bg": "lime", "color": "navy", "at": 1.6 }
+      ]
+    }
+  ]
+}

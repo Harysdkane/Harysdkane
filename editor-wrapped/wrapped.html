@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Editor Wrapped renderer</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Frame renderer for "Editor Wrapped". Driven by scenes.json through render.js.
+// renderAt(t) draws the frame at time t (seconds). Face boxes are cut out
+// (transparent) wherever a real clip exists, so ffmpeg can put the clip underneath.
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let CFG, SCENES = [], FONT = 'InterD';
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeOutBack = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const col = c => (CFG.colors[c] || c);
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = v => Math.round(clamp(v * (1 + amt), 0, 255));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+}
+
+window.loadFonts = async (fonts) => {
+  for (const [weight, b64] of Object.entries(fonts)) {
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const face = new FontFace(FONT, bytes.buffer, { weight });
+    await face.load(); document.fonts.add(face);
+  }
+};
+
+window.setup = (cfg, clipFlags) => {
+  CFG = cfg;
+  canvas.width = cfg.width; canvas.height = cfg.height;
+  let t = 0;
+  SCENES = cfg.scenes.map((s, i) => { const o = { ...s, start: t, hasClip: !!clipFlags[i] }; t += s.duration; return o; });
+  return t;
+};
+
+// ---------- shapes ----------
+function star(x, y, r, inner, points, rot) {
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const a = rot + (i * Math.PI) / points - Math.PI / 2;
+    const rad = i % 2 ? inner : r;
+    ctx.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+function drawShape(s, lt, bg) {
+  const W = CFG.width, H = CFG.height;
+  let scale = 1;
+  if (s.at !== undefined) scale = lt < s.at ? 0 : easeOutBack(clamp((lt - s.at) / 0.5));
+  if (scale <= 0) return;
+  ctx.save();
+  ctx.fillStyle = col(s.color); ctx.strokeStyle = col(s.color);
+  switch (s.type) {
+    case 'star':
+      star(s.x, s.y, s.r * scale, s.inner * scale, s.points, (s.spin || 0) * lt * Math.PI / 180);
+      break;
+    case 'circle':
+      ctx.beginPath(); ctx.arc(s.x, s.y + Math.sin(lt * 0.9) * (s.drift || 0), s.r * scale, 0, Math.PI * 2); ctx.fill();
+      break;
+    case 'square':
+      ctx.translate(s.x, s.y); ctx.rotate(((s.rot || 0) + (s.spin || 0) * lt) * Math.PI / 180);
+      ctx.fillRect(-s.size / 2 * scale, -s.size / 2 * scale, s.size * scale, s.size * scale);
+      break;
+    case 'rings': {
+      ctx.lineWidth = s.width;
+      const shift = (lt * (s.pulse || 0)) % s.step;
+      for (let r = s.from + shift; r <= s.to; r += s.step) {
+        ctx.beginPath(); ctx.arc(s.x, s.y, r, Math.PI, Math.PI * 1.5); ctx.stroke();
+      }
+      break;
+    }
+    case 'wave': {
+      const top = s.edge === 'top', off = lt * (s.speed || 0);
+      ctx.beginPath(); ctx.moveTo(0, top ? 0 : H);
+      for (let x = 0; x <= W; x += 6) {
+        const yy = s.height + Math.sin((x + off) / s.length * Math.PI * 2) * s.amp;
+        ctx.lineTo(x, top ? yy : H - yy);
+      }
+      ctx.lineTo(W, top ? 0 : H); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'stripes': {
+      const y0 = s.edge === 'top' ? 0 : H - s.height;
+      ctx.beginPath(); ctx.rect(0, y0, W, s.height); ctx.clip();
+      const gap = 26, w = 13, off = ((lt * (s.speed || 0)) % gap + gap) % gap;
+      for (let x = -s.height - gap; x < W + gap; x += gap) {
+        ctx.beginPath();
+        ctx.moveTo(x + off, y0 + s.height); ctx.lineTo(x + off + s.height, y0);
+        ctx.lineTo(x + off + s.height + w, y0); ctx.lineTo(x + off + w, y0 + s.height);
+        ctx.closePath(); ctx.fill();
+      }
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+// ---------- text items ----------
+function setFont(size, weight) { ctx.font = `${weight} ${size}px ${FONT}`; }
+
+function appear(item, lt) {
+  if (lt < item.at) return null;
+  const p = easeOut(clamp((lt - item.at) / 0.35));
+  let alpha = p;
+  if (item.fade) alpha = lt - item.at < item.fade ? 0.45 * p : 1;
+  return { alpha, dy: (1 - p) * 22 };
+}
+
+function drawItem(it, lt, scene) {
+  const a = appear(it, lt); if (!a) return;
+  const X = 88, ink = col(it.color || scene.ink);
+  ctx.save(); ctx.globalAlpha = a.alpha; ctx.translate(0, a.dy);
+  ctx.fillStyle = ink; ctx.textBaseline = 'alphabetic';
+  if (it.type === 'label') {
+    setFont(it.size || 20, 800); ctx.letterSpacing = '0.4px';
+    ctx.fillText(it.text, X, it.y);
+  } else if (it.type === 'text') {
+    setFont(it.size || 40, it.weight || 900); ctx.letterSpacing = '-0.5px';
+    it.text.split('\n').forEach((line, i) => ctx.fillText(line, X, it.y + i * (it.lineHeight || it.size * 1.15)));
+  } else if (it.type === 'count') {
+    const p = easeOut(clamp((lt - it.at) / (it.dur || 1.5)));
+    const v = Math.round(it.value * p).toLocaleString('en-US') + (it.suffix || '');
+    setFont(it.size || 96, 900); ctx.letterSpacing = it.size >= 60 ? '-2px' : '0px';
+    ctx.fillText(v, X - (it.size >= 60 ? 3 : 0), it.y);
+  } else if (it.type === 'pill') {
+    setFont(it.size || 18, 700); ctx.letterSpacing = '0px';
+    const w = ctx.measureText(it.text).width + 28, h = 34;
+    ctx.fillStyle = col(it.bg); rr(X, it.y, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = col(it.color); ctx.textBaseline = 'middle';
+    ctx.fillText(it.text, X + 14, it.y + h / 2 + 1);
+  }
+  ctx.restore();
+}
+
+// ---------- face box ----------
+function drawFaceBox(scene) {
+  const f = CFG.facebox, b = 4;
+  ctx.fillStyle = shade(col(scene.bg), scene.bg === 'black' ? 1.2 : -0.13);
+  rr(f.x - b, f.y - b + 8, f.size + 2 * b, f.size + 2 * b, f.radius + b); ctx.fill();
+  ctx.fillStyle = col(scene.border);
+  rr(f.x - b, f.y - b, f.size + 2 * b, f.size + 2 * b, f.radius + b); ctx.fill();
+  if (scene.hasClip) {
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+    rr(f.x, f.y, f.size, f.size, f.radius); ctx.fill(); ctx.restore();
+  } else {
+    placeholder(f.x, f.y, f.size, f.size, f.radius);
+  }
+}
+
+function placeholder(x, y, w, h, r) {
+  const g = ctx.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, '#9fb3c8'); g.addColorStop(1, '#4a5563');
+  ctx.fillStyle = g; rr(x, y, w, h, r); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; setFont(Math.max(18, w / 14), 800);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('YOUR FACECAM', x + w / 2, y + h / 2); ctx.textAlign = 'left';
+}
+
+// ---------- scenes ----------
+function drawHook(scene, lt) {
+  const W = CFG.width, H = CFG.height;
+  if (!scene.hasClip) placeholder(0, 0, W, H, 0);
+  ctx.save();
+  setFont(30, 600); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+  scene.caption.split('\n').forEach((l, i) => ctx.fillText(l, W / 2, 222 + i * 38));
+  ctx.restore();
+}
+
+function drawCard(scene, lt) {
+  ctx.fillStyle = col(scene.bg); ctx.fillRect(0, 0, CFG.width, CFG.height);
+  (scene.shapes || []).forEach(s => drawShape(s, lt, scene.bg));
+  drawFaceBox(scene);
+  (scene.items || []).forEach(it => drawItem(it, lt, scene));
+}
+
+window.renderAt = (t) => {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  let scene = SCENES[SCENES.length - 1];
+  for (const s of SCENES) if (t >= s.start && t < s.start + s.duration) { scene = s; break; }
+  const lt = t - scene.start;
+  if (scene.type === 'hook') drawHook(scene, lt); else drawCard(scene, lt);
+};
+
+window.frameData = (t) => { window.renderAt(t); return canvas.toDataURL('image/png'); };
+</script>
+</body>
+</html>
